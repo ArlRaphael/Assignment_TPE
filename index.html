@@ -250,10 +250,6 @@
     </section>
   </main>
 
-  <footer>
-    Υλικό για το μάθημα CS148 (2026–2027) • Χωρίς εξωτερικές βιβλιοθήκες — λειτουργεί πλήρως τοπικά και offline.
-  </footer>
-
   <script>
     // ---------- TABS ----------
     const tabBtns = document.querySelectorAll('nav.tabs button');
@@ -439,7 +435,7 @@
           score++;
           fb.innerHTML = `<div class="feedback ok"><strong>Σωστά!</strong> ${item.explain}</div>`;
         } else {
-          fb.innerHTML = `<div class="feedback err"><strong>Όχι ακόμα.</strong> ${item.explain}</div>`;
+          fb.innerHTML = `<div class="feedback err"><strong>Λάθος.</strong> ${item.explain}</div>`;
         }
       });
       const passed = score >= 2;
