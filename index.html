@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Εργαστήριο Δομών Επανάληψης (for &amp; while) — Β΄ ΕΠΑ.Λ.</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header .wrap { max-width: 960px; margin: 0 auto; }
+    header h1 { margin: 0 0 0.25rem 0; font-size: 1.45rem; }
+    header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+
+    nav.tabs {
+      max-width: 960px;
+      margin: 1rem auto 0;
+      padding: 0 1rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    nav.tabs button {
+      background: #e5e7eb;
+      color: var(--text);
+      border: 2px solid transparent;
+      padding: 0.65rem 1rem;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    nav.tabs button:hover { background: #d1d5db; }
+    nav.tabs button.active {
+      background: var(--card);
+      color: var(--primary);
+      border-color: var(--border);
+      border-bottom-color: var(--card);
+    }
+
+    main { max-width: 960px; margin: 0 auto 2rem; padding: 0 1rem; }
+    section.panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0 8px 8px 8px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    section.panel.active { display: block; }
+
+    h2 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
+    h3 { margin: 1.2rem 0 0.5rem; font-size: 1.05rem; }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 1rem 0;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: #e5e7eb; color: var(--text); }
+    .btn.secondary:hover { background: #d1d5db; }
+    .btn.accent { background: var(--accent); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      overflow-x: auto;
+    }
+    .code-line { display: flex; padding: 0.15rem 0.5rem; border-radius: 4px; white-space: pre; }
+    .code-line.current { background: #1d4ed8; color: #fff; font-weight: 700; }
+    .ln { color: #94a3b8; min-width: 1.8rem; user-select: none; }
+
+    table.trace { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    table.trace th, table.trace td { border: 1px solid var(--border); padding: 0.5rem 0.65rem; text-align: left; }
+    table.trace th { background: #eff6ff; color: var(--primary); }
+
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      min-height: 2.6rem;
+      font-family: ui-monospace, monospace;
+      margin-top: 0.75rem;
+    }
+
+    .feedback {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--border);
+      background: #f9fafb;
+    }
+    .feedback.ok { border-left-color: var(--success); background: var(--success-bg); color: #14532d; }
+    .feedback.err { border-left-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+
+    .challenge-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      background: #fafafa;
+    }
+    .option-list { display: flex; flex-direction: column; gap: 0.45rem; margin: 0.75rem 0; }
+    .option-list label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .option-list label:hover { border-color: var(--primary); }
+
+    .score-banner {
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    footer { max-width: 960px; margin: 0 auto 2rem; padding: 0 1rem; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Εργαστήριο Δομών Επανάληψης (for &amp; while)</h1>
+      <p>Β΄ ΕΠΑ.Λ. — Αρχές Προγραμματισμού Υπολογιστών</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Ενότητες εφαρμογής">
+    <button role="tab" aria-selected="true" aria-controls="tab-trace" id="btn-trace" class="active">1. Ιχνηλάτηση Βήμα-Βήμα</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-debug" id="btn-debug">2. Κυνήγι Σφαλμάτων (Debugging)</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-quiz" id="btn-quiz">3. Κουίζ Αυτοελέγχου</button>
+  </nav>
+
+  <main>
+    <section id="tab-trace" class="panel active" role="tabpanel" aria-labelledby="btn-trace">
+      <h2>1. Ιχνηλάτηση Βρόχων βήμα προς βήμα</h2>
+      <p>Επέλεξε ένα παράδειγμα και πάτα <strong>«Επόμενο βήμα»</strong> για να παρακολουθήσεις πώς αλλάζουν ο μετρητής, το άθροισμα και η έξοδος στην οθόνη.</p>
+
+      <div class="controls">
+        <label for="example-select"><strong>Παράδειγμα:</strong></label>
+        <select id="example-select" aria-label="Επιλογή παραδείγματος κώδικα">
+          <option value="forSum">for: Άθροισμα από 1 έως 4</option>
+          <option value="whileCount">while: Αντίστροφη μέτρηση από 3 έως 1</option>
+          <option value="whileEven">while: Άρτιοι αριθμοί έως το 6</option>
+        </select>
+        <button class="btn" id="step-btn">Επόμενο βήμα</button>
+        <button class="btn secondary" id="reset-btn">Επαναφορά</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3>Κώδικας Python</h3>
+          <div class="code-box" id="code-display" aria-live="polite"></div>
+          <h3>Έξοδος (print)</h3>
+          <div class="output-box" id="output-display">—</div>
+        </div>
+        <div>
+          <h3>Πίνακας τιμών μεταβλητών</h3>
+          <table class="trace" aria-live="polite">
+            <thead>
+              <tr><th>Βήμα</th><th>Μεταβλητές</th><th>Εξήγηση</th></tr>
+            </thead>
+            <tbody id="trace-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-debug" class="panel" role="tabpanel" aria-labelledby="btn-debug">
+      <h2>2. Κυνήγι Σφαλμάτων (Debugging)</h2>
+      <p>Εντόπισε το λογικό σφάλμα σε καθεμία από τις 3 ασκήσεις και επίλεξε τη σωστή διόρθωση. <strong>Κριτήριο επιτυχίας:</strong> τουλάχιστον 2 στις 3 σωστές.</p>
+      <div id="debug-container"></div>
+      <div class="controls">
+        <button class="btn accent" id="check-debug-btn">Έλεγχος όλων</button>
+        <button class="btn secondary" id="reset-debug-btn">Καθαρισμός</button>
+      </div>
+      <div id="debug-summary"></div>
+    </section>
+
+    <section id="tab-quiz" class="panel" role="tabpanel" aria-labelledby="btn-quiz">
+      <h2>3. Κουίζ Αυτοελέγχου (6 ερωτήσεις)</h2>
+      <p>Απάντησε στις ερωτήσεις για να ελέγξεις την κατανόησή σου στις δομές <code>for</code> και <code>while</code>. <strong>Κριτήριο επιτυχίας:</strong> τουλάχιστον 4/6 σωστές.</p>
+      <div id="quiz-container"></div>
+      <div class="controls">
+        <button class="btn accent" id="check-quiz-btn">Υποβολή Κουίζ</button>
+        <button class="btn secondary" id="reset-quiz-btn">Επαναφορά Κουίζ</button>
+      </div>
+      <div id="quiz-summary"></div>
+    </section>
+  </main>
+
+  <footer>
+    Υλικό για το μάθημα CS148 (2026–2027) • Χωρίς εξωτερικές βιβλιοθήκες — λειτουργεί πλήρως τοπικά και offline.
+  </footer>
+
+  <script>
+    // ---------- TABS ----------
+    const tabBtns = document.querySelectorAll('nav.tabs button');
+    const panels = document.querySelectorAll('section.panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.getAttribute('aria-controls')).classList.add('active');
+      });
+    });
+
+    // ---------- 1. TRACE EXAMPLES ----------
+    const examples = {
+      forSum: {
+        lines: [
+          's = 0',
+          'for i in range(1, 5):',
+          '    s = s + i',
+          'print(s)'
+        ],
+        steps: [
+          { line: 0, vars: 's = 0', out: '', note: 'Αρχικοποίηση αθροιστή s σε 0.' },
+          { line: 1, vars: 'i = 1, s = 0', out: '', note: '1η επανάληψη: το range(1, 5) δίνει 1.' },
+          { line: 2, vars: 'i = 1, s = 1', out: '', note: 's = 0 + 1 = 1.' },
+          { line: 1, vars: 'i = 2, s = 1', out: '', note: '2η επανάληψη: i = 2.' },
+          { line: 2, vars: 'i = 2, s = 3', out: '', note: 's = 1 + 2 = 3.' },
+          { line: 1, vars: 'i = 3, s = 3', out: '', note: '3η επανάληψη: i = 3.' },
+          { line: 2, vars: 'i = 3, s = 6', out: '', note: 's = 3 + 3 = 6.' },
+          { line: 1, vars: 'i = 4, s = 6', out: '', note: '4η επανάληψη: i = 4 (τελευταία τιμή πριν το 5).' },
+          { line: 2, vars: 'i = 4, s = 10', out: '', note: 's = 6 + 4 = 10.' },
+          { line: 3, vars: 'i = 4, s = 10', out: '10', note: 'Τέλος βρόχου. Εμφανίζεται το τελικό άθροισμα.' }
+        ]
+      },
+      whileCount: {
+        lines: [
+          'n = 3',
+          'while n > 0:',
+          '    print(n)',
+          '    n = n - 1',
+          'print("Τέλος")'
+        ],
+        steps: [
+          { line: 0, vars: 'n = 3', out: '', note: 'Αρχικοποίηση μετρητή n = 3.' },
+          { line: 1, vars: 'n = 3', out: '', note: 'Έλεγχος συνθήκης: 3 > 0 → Αληθές.' },
+          { line: 2, vars: 'n = 3', out: '3', note: 'Εμφανίζεται το 3.' },
+          { line: 3, vars: 'n = 2', out: '3', note: 'Μείωση n κατά 1.' },
+          { line: 1, vars: 'n = 2', out: '3', note: 'Έλεγχος συνθήκης: 2 > 0 → Αληθές.' },
+          { line: 2, vars: 'n = 2', out: '3 | 2', note: 'Εμφανίζεται το 2.' },
+          { line: 3, vars: 'n = 1', out: '3 | 2', note: 'Μείωση n κατά 1.' },
+          { line: 1, vars: 'n = 1', out: '3 | 2', note: 'Έλεγχος συνθήκης: 1 > 0 → Αληθές.' },
+          { line: 2, vars: 'n = 1', out: '3 | 2 | 1', note: 'Εμφανίζεται το 1.' },
+          { line: 3, vars: 'n = 0', out: '3 | 2 | 1', note: 'Μείωση n κατά 1.' },
+          { line: 1, vars: 'n = 0', out: '3 | 2 | 1', note: 'Έλεγχος συνθήκης: 0 > 0 → Ψευδές. Έξοδος από τον βρόχο.' },
+          { line: 4, vars: 'n = 0', out: '3 | 2 | 1 | Τέλος', note: 'Εκτελείται η εντολή μετά τον βρόχο.' }
+        ]
+      },
+      whileEven: {
+        lines: [
+          'x = 2',
+          'while x <= 6:',
+          '    print(x)',
+          '    x = x + 2'
+        ],
+        steps: [
+          { line: 0, vars: 'x = 2', out: '', note: 'Αρχικοποίηση x = 2.' },
+          { line: 1, vars: 'x = 2', out: '', note: '2 <= 6 → Αληθές.' },
+          { line: 2, vars: 'x = 2', out: '2', note: 'Εμφανίζεται το 2.' },
+          { line: 3, vars: 'x = 4', out: '2', note: 'Αύξηση κατά 2 → x = 4.' },
+          { line: 1, vars: 'x = 4', out: '2', note: '4 <= 6 → Αληθές.' },
+          { line: 2, vars: 'x = 4', out: '2 | 4', note: 'Εμφανίζεται το 4.' },
+          { line: 3, vars: 'x = 6', out: '2 | 4', note: 'Αύξηση κατά 2 → x = 6.' },
+          { line: 1, vars: 'x = 6', out: '2 | 4', note: '6 <= 6 → Αληθές.' },
+          { line: 2, vars: 'x = 6', out: '2 | 4 | 6', note: 'Εμφανίζεται το 6.' },
+          { line: 3, vars: 'x = 8', out: '2 | 4 | 6', note: 'Αύξηση κατά 2 → x = 8.' },
+          { line: 1, vars: 'x = 8', out: '2 | 4 | 6', note: '8 <= 6 → Ψευδές. Τερματισμός βρόχου.' }
+        ]
+      }
+    };
+
+    const exSelect = document.getElementById('example-select');
+    const codeDisplay = document.getElementById('code-display');
+    const outputDisplay = document.getElementById('output-display');
+    const traceBody = document.getElementById('trace-body');
+    const stepBtn = document.getElementById('step-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    let curStep = -1;
+
+    function renderTrace() {
+      const ex = examples[exSelect.value];
+      const activeLine = curStep >= 0 ? ex.steps[curStep].line : -1;
+      codeDisplay.innerHTML = ex.lines.map((l, idx) =>
+        `<div class="code-line ${idx === activeLine ? 'current' : ''}"><span class="ln">${idx + 1}</span><span>${l}</span></div>`
+      ).join('');
+      if (curStep >= 0) {
+        const s = ex.steps[curStep];
+        outputDisplay.textContent = s.out ? s.out : '—';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${curStep + 1}</td><td><code>${s.vars}</code></td><td>${s.note}</td>`;
+        traceBody.appendChild(tr);
+      } else {
+        outputDisplay.textContent = '—';
+        traceBody.innerHTML = '';
+      }
+      stepBtn.disabled = curStep >= ex.steps.length - 1;
+    }
+
+    exSelect.addEventListener('change', () => { curStep = -1; renderTrace(); });
+    stepBtn.addEventListener('click', () => {
+      const ex = examples[exSelect.value];
+      if (curStep < ex.steps.length - 1) { curStep++; renderTrace(); }
+    });
+    resetBtn.addEventListener('click', () => { curStep = -1; renderTrace(); });
+    renderTrace();
+
+    // ---------- 2. DEBUGGING ----------
+    const debugItems = [
+      {
+        id: 'd1',
+        title: 'Πρόκληση 1: Σφάλμα off-by-one (θέλουμε να εμφανιστούν οι αριθμοί 1 έως 5)',
+        code: 'for i in range(1, 5):\n    print(i)',
+        options: [
+          'Αλλαγή σε range(1, 6)',
+          'Αλλαγή σε range(0, 5)',
+          'Αλλαγή σε range(1, 4)'
+        ],
+        correct: 0,
+        explain: 'Στην Python η range(start, stop) σταματά στο stop - 1. Για να περιληφθεί το 5, γράφουμε range(1, 6).'
+      },
+      {
+        id: 'd2',
+        title: 'Πρόκληση 2: Άπειρος βρόχος (θέλουμε αντίστροφη μέτρηση 5, 4, 3, 2, 1)',
+        code: 'i = 5\nwhile i > 0:\n    print(i)\n    i = i + 1',
+        options: [
+          'Αλλαγή συνθήκης σε while i < 0:',
+          'Αλλαγή της τελευταίας γραμμής σε i = i - 1',
+          'Διαγραφή της γραμμής i = i + 1'
+        ],
+        correct: 1,
+        explain: 'Με i = i + 1 το i μεγαλώνει συνέχεια και παραμένει > 0. Για να τερματίσει ο βρόχος, πρέπει να μειώνεται (i = i - 1).'
+      },
+      {
+        id: 'd3',
+        title: 'Πρόκληση 3: Λάθος αρχικοποίηση αθροιστή (θέλουμε άθροισμα των 1, 2, 3)',
+        code: 's = 1\nfor i in range(1, 4):\n    s = s + i\nprint(s)',
+        options: [
+          'Αλλαγή της s = 1 σε s = 0',
+          'Αλλαγή της s = s + i σε s = s * i',
+          'Αλλαγή του range(1, 4) σε range(1, 3)'
+        ],
+        correct: 0,
+        explain: 'Ένας αθροιστής ξεκινά πάντα από το 0 (ουδέτερο στοιχείο της πρόσθεσης), αλλιώς το αποτέλεσμα βγαίνει αυξημένο κατά 1.'
+      }
+    ];
+
+    const debugContainer = document.getElementById('debug-container');
+    function renderDebug() {
+      debugContainer.innerHTML = debugItems.map(item => `
+        <div class="challenge-card" id="card-${item.id}">
+          <h3>${item.title}</h3>
+          <div class="code-box"><pre style="margin:0">${item.code}</pre></div>
+          <div class="option-list">
+            ${item.options.map((opt, oi) => `
+              <label><input type="radio" name="${item.id}" value="${oi}" /> <span>${opt}</span></label>
+            `).join('')}
+          </div>
+          <div id="fb-${item.id}"></div>
+        </div>
+      `).join('');
+    }
+    renderDebug();
+
+    document.getElementById('check-debug-btn').addEventListener('click', () => {
+      let score = 0;
+      debugItems.forEach(item => {
+        const chosen = document.querySelector(`input[name="${item.id}"]:checked`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        if (!chosen) {
+          fb.innerHTML = `<div class="feedback err">Δεν επέλεξες απάντηση.</div>`;
+        } else if (Number(chosen.value) === item.correct) {
+          score++;
+          fb.innerHTML = `<div class="feedback ok"><strong>Σωστά!</strong> ${item.explain}</div>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err"><strong>Όχι ακόμα.</strong> ${item.explain}</div>`;
+        }
+      });
+      const passed = score >= 2;
+      document.getElementById('debug-summary').innerHTML =
+        `<div class="score-banner">Αποτέλεσμα Debugging: ${score} / ${debugItems.length} ${passed ? '— Επιτυχία (στόχος ≥ 2/3)!' : '— Δοκίμασε ξανά τις ασκήσεις με λάθος.'}</div>`;
+    });
+
+    document.getElementById('reset-debug-btn').addEventListener('click', () => {
+      renderDebug();
+      document.getElementById('debug-summary').innerHTML = '';
+    });
+
+    // ---------- 3. QUIZ ----------
+    const quizItems = [
+      {
+        id: 'q1',
+        q: 'Πόσες φορές θα εκτελεστεί το σώμα του βρόχου: <code>for i in range(4):</code>;',
+        options: ['3 φορές', '4 φορές', '5 φορές'],
+        correct: 1,
+        explain: 'Το range(4) παράγει τις τιμές 0, 1, 2, 3 — συνολικά 4 επαναλήψεις.'
+      },
+      {
+        id: 'q2',
+        q: 'Πότε επιλέγουμε κατά προτίμηση βρόχο <code>while</code> αντί για <code>for</code>;',
+        options: [
+          'Όταν γνωρίζουμε εκ των προτέρων τον ακριβή αριθμό επαναλήψεων',
+          'Όταν οι επαναλήψεις εξαρτώνται από μια συνθήκη και δεν ξέρουμε πόσες θα είναι',
+          'Μόνο όταν θέλουμε να εκτυπώσουμε κείμενο'
+        ],
+        correct: 1,
+        explain: 'Η while είναι ιδανική όταν ο τερματισμός εξαρτάται από συνθήκη (π.χ. έλεγχος εγκυρότητας εισόδου).'
+      },
+      {
+        id: 'q3',
+        q: 'Τι θα εμφανίσει το πρόγραμμα: <code>x = 1; while x &lt; 4: print(x); x += 1</code>;',
+        options: ['1, 2, 3', '1, 2, 3, 4', '0, 1, 2, 3'],
+        correct: 0,
+        explain: 'Όταν το x γίνει 4, η συνθήκη 4 < 4 είναι ψευδής και ο βρόχος σταματά.'
+      },
+      {
+        id: 'q4',
+        q: 'Ποιος είναι ο κίνδυνος αν ξεχάσουμε να ενημερώσουμε τη μεταβλητή ελέγχου μέσα σε μια <code>while</code>;',
+        options: ['Συντακτικό λάθος', 'Δεν θα τρέξει ούτε μία φορά', 'Άπειρος βρόχος (infinite loop)'],
+        correct: 2,
+        explain: 'Η συνθήκη παραμένει συνεχώς αληθής και το πρόγραμμα δεν τερματίζει.'
+      },
+      {
+        id: 'q5',
+        q: 'Τι παράγει η εντολή <code>range(2, 9, 2)</code>;',
+        options: ['2, 4, 6, 8', '2, 4, 6, 8, 10', '2, 3, 4, 5, 6, 7, 8'],
+        correct: 0,
+        explain: 'Αρχίζει από το 2, προχωρά με βήμα 2 και σταματά πριν το 9.'
+      },
+      {
+        id: 'q6',
+        q: 'Ποια τιμή έχει το <code>s</code> στο τέλος: <code>s = 0; for i in range(1, 4): s += i</code>;',
+        options: ['3', '6', '10'],
+        correct: 1,
+        explain: '0 + 1 + 2 + 3 = 6.'
+      }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    function renderQuiz() {
+      quizContainer.innerHTML = quizItems.map((item, idx) => `
+        <div class="challenge-card">
+          <h3>Ερώτηση ${idx + 1}: ${item.q}</h3>
+          <div class="option-list">
+            ${item.options.map((opt, oi) => `
+              <label><input type="radio" name="${item.id}" value="${oi}" /> <span>${opt}</span></label>
+            `).join('')}
+          </div>
+          <div id="fb-${item.id}"></div>
+        </div>
+      `).join('');
+    }
+    renderQuiz();
+
+    document.getElementById('check-quiz-btn').addEventListener('click', () => {
+      let score = 0;
+      quizItems.forEach(item => {
+        const chosen = document.querySelector(`input[name="${item.id}"]:checked`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        if (!chosen) {
+          fb.innerHTML = `<div class="feedback err">Δεν επέλεξες απάντηση.</div>`;
+        } else if (Number(chosen.value) === item.correct) {
+          score++;
+          fb.innerHTML = `<div class="feedback ok"><strong>Σωστά!</strong> ${item.explain}</div>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err"><strong>Λάθος.</strong> ${item.explain}</div>`;
+        }
+      });
+      const passed = score >= 4;
+      document.getElementById('quiz-summary').innerHTML =
+        `<div class="score-banner">Βαθμολογία Κουίζ: ${score} / ${quizItems.length} ${passed ? '— Επιτυχία (στόχος ≥ 4/6)!' : '— Κάνε μια επανάληψη στην καρτέλα «Ιχνηλάτηση» και ξαναδοκίμασε.'}</div>`;
+    });
+
+    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+      renderQuiz();
+      document.getElementById('quiz-summary').innerHTML = '';
+    });
+  </script>
+</body>
+</html>
